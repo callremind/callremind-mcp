@@ -33,6 +33,7 @@
         "index.js",
         "index-sse.js",
         "server.js",
+        "notification-server.js",
         "index.html",
         "README.md"
     ],

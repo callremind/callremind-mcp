@@ -30,9 +30,12 @@ const API_KEY = process.env.CALLREMIND_API_KEY;
 if (!API_KEY) {
     originalError("CRITICAL: CALLREMIND_API_KEY environment variable is not set.");
 }
+
+// The public plugin uses the reduced notification-only tool surface.
+export { createServer } from "./notification-server.js";
 // ----------------------
 
-export function createServer(name = "CallRemind MCP Server", opts = {}) {
+export function createLegacyServer(name = "CallRemind MCP Server", opts = {}) {
     const mcp = new FastMCP({
         name,
         version: "1.0.0",
