@@ -204,6 +204,8 @@ URL:       http://<host>:8921/mcp
 | `previewVoiceSample` | Play a short in-language sample clip for any voice |
 | `previewNotificationVoice` | Synthesize custom text with a chosen voice |
 
+Sample clips are served by the API at `https://api.callremind.my/sample-audio/<provider>/<voice>.wav` (no auth needed).
+
 There is a **single** one-way call tool: `sendNotificationCall`. "Instant call"
 and "quick call" in the portal are the same action, not two MCP tools. Voice
 cloning is not exposed through MCP.
