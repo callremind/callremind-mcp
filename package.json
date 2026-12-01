@@ -1,6 +1,6 @@
 ﻿{
     "name": "callremind-mcp",
-    "version": "1.2.5",
+    "version": "1.2.6",
     "description": "CallRemind MCP server for non-interactive phone-call notifications and reminders, with Malay (Kecil/Kucing), Kitten multilingual and Tiny Voca Arabic voices.",
     "main": "index.js",
     "scripts": {

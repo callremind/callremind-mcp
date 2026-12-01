@@ -13,6 +13,7 @@ if (!API_KEY) originalError("CRITICAL: CALLREMIND_API_KEY environment variable i
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const EXTERNAL_ACTION = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
+const DESTRUCTIVE = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 
 // Local Malay TTS voices (Kecil + Kucing). Used to infer the provider for
 // previewVoiceSample when the caller only passes a voice id.
@@ -144,6 +145,23 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
       voice: z.string().describe("Required voice id from listNotificationVoices or suggestVoice. Examples: ms_yati (Kecil Malay), ms_elena (Kucing Malay), af_heart (Kokoro English). Fallback is Kokoro af_heart."),
     }),
     execute: async (args) => formatResponse(await request("post", "/scheduled-calls", { ...args, goal: args.message })),
+  });
+
+  mcp.addTool({
+    name: "deleteScheduledCall",
+    description: "Cancel/delete a scheduled notification call so it is not placed. Use the token_id returned by scheduleNotificationCall. Only calls in your own account can be deleted; a call that has already been placed cannot be undone.",
+    annotations: DESTRUCTIVE,
+    parameters: z.object({
+      token_id: z.string().min(1).describe("Identifier returned by scheduleNotificationCall."),
+    }),
+    execute: async ({ token_id }) => {
+      try {
+        await apiClient.delete(`/scheduled-calls/${encodeURIComponent(token_id)}`);
+        return toText({ ok: true, deleted: true, token_id, message: "Scheduled call deleted. It will not be placed." });
+      } catch (error) {
+        return errorText(error, "delete", `/scheduled-calls/${encodeURIComponent(token_id)}`);
+      }
+    },
   });
 
   mcp.addTool({
