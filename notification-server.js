@@ -65,6 +65,8 @@ function safeVoices(value) {
         label: voice.label ?? voice.name,
         lang: voice.lang ?? voice.language,
         gender: voice.gender,
+        code: voice.code ?? voice.id ?? voice.voice,
+        sample_url: voice.sample_url ?? null,
       })).filter((voice) => voice.id),
     };
   }
@@ -153,7 +155,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
 
   mcp.addTool({
     name: "listNotificationVoices",
-    description: "List the fixed voices available for one-way notification calls, including language, voice ID, and gender when provided. Includes the local Malay voices: Kecil (ms_yati, ms_michael, ms_nicole, ms_firdaus) and Kucing (ms_elena, ms_omar, ... plus _expression variants).",
+    description: "List the fixed voices available for one-way notification calls, including language, voice code (id) and gender when provided. Each row also includes sample_url (a short in-language audio clip). Includes Malay, Kitten, Arabic, Kokoro, Piper and eSpeak.",
     annotations: READ_ONLY,
     parameters: z.object({}),
     execute: async () => {
@@ -165,7 +167,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
 
   mcp.addTool({
     name: "suggestVoice",
-    description: "Detect the language of a reminder message and recommend a local voice provider (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak). Returns the detected language, best voice, alternatives, and warnings.",
+    description: "Detect the language of a reminder message and recommend a local voice provider (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak). Returns the detected language, best voice with code and sample_url, alternatives, and warnings.",
     annotations: READ_ONLY,
     parameters: z.object({
       text: z.string().min(1).describe("Reminder text in any language."),

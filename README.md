@@ -200,7 +200,7 @@ URL:       http://<host>:8921/mcp
 | `scheduleNotificationCall` | Schedule the same one-way reminder for a future date/time |
 | `getNotificationCallStatus` | Check the status of a queued call |
 | `suggestVoice` | Detect the message language and return a recommended voice + provider list |
-| `listNotificationVoices` | List all voices (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak) |
+| `listNotificationVoices` | List all voices (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak) with voice code, language code and `sample_url` |
 | `previewVoiceSample` | Play a short in-language sample clip for any voice |
 | `previewNotificationVoice` | Synthesize custom text with a chosen voice |
 
