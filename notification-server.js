@@ -164,13 +164,31 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
   });
 
   mcp.addTool({
+    name: "suggestVoice",
+    description: "Detect the language of a reminder message and recommend a local voice provider (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak). Returns the detected language, best voice, alternatives, and warnings.",
+    annotations: READ_ONLY,
+    parameters: z.object({
+      text: z.string().min(1).describe("Reminder text in any language."),
+      phone: z.string().optional().describe("Optional recipient phone for a country hint."),
+    }),
+    execute: async ({ text, phone }) => {
+      try {
+        const params = { text };
+        if (phone) params.phone = phone;
+        const r = await apiClient.get("/tts/voice-suggestions", { params });
+        return toText({ ok: true, ...(r.data?.data ?? r.data) });
+      } catch (error) { return errorText(error, "get", "/tts/voice-suggestions"); }
+    },
+  });
+
+  mcp.addTool({
     name: "previewNotificationVoice",
     description: "Generate a short audio preview for a fixed notification voice before using it in a call.",
     annotations: READ_ONLY,
     parameters: z.object({
       text: z.string().min(1).describe("Short text to synthesize."),
       provider: z.enum(["kecil", "kucing", "kitten", "arabic", "kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider. Use kecil/kucing for Malay, kitten/arabic for the multilingual voices."),
-      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices."),
+      voice: z.string().optional().describe("Optional voice id; when omitted, the message language is detected and a local voice is selected automatically."),
     }),
     execute: async (args) => {
       const response = await request("post", "/tts/generate", args);
