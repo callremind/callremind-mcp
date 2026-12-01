@@ -196,7 +196,7 @@ URL:       http://<host>:8921/mcp
 
 | Tool | What it does |
 |------|--------------|
-| `sendNotificationCall` | One-way reminder call: phone + message. When `voice` is omitted, the language is detected and the best local voice is chosen |
+| `sendNotificationCall` | One-way reminder call: phone + message + required voice. Use `suggestVoice` / `listNotificationVoices` to pick one; non-MCP fallback is Kokoro `af_heart` |
 | `scheduleNotificationCall` | Schedule the same one-way reminder for a future date/time |
 | `getNotificationCallStatus` | Check the status of a queued call |
 | `suggestVoice` | Detect the message language and return a recommended voice + provider list |

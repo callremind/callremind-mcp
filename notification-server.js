@@ -124,7 +124,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     parameters: z.object({
       phone: z.string().describe("Destination phone number in E.164 format, for example +60123456789. This is required to place the call."),
       message: z.string().min(1).describe("Exact message the recipient will hear."),
-      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices, e.g. ms_yati (Kecil Malay) or ms_elena (Kucing Malay)."),
+      voice: z.string().describe("Required voice id from listNotificationVoices or suggestVoice. Examples: ms_yati (Kecil Malay), ms_elena (Kucing Malay), af_heart (Kokoro English). Fallback is Kokoro af_heart."),
       from_number: z.string().optional().describe("Optional caller ID in E.164 format."),
     }),
     execute: async (args) => formatResponse(await request("post", "/calls/quick-call", args)),
@@ -138,7 +138,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
       phone: z.string().describe("Destination phone number in E.164 format."),
       message: z.string().min(1).describe("Exact message the recipient will hear."),
       datetime: z.string().describe("Scheduled time as an ISO 8601 datetime."),
-      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices, e.g. ms_yati (Kecil Malay) or ms_elena (Kucing Malay)."),
+      voice: z.string().describe("Required voice id from listNotificationVoices or suggestVoice. Examples: ms_yati (Kecil Malay), ms_elena (Kucing Malay), af_heart (Kokoro English). Fallback is Kokoro af_heart."),
     }),
     execute: async (args) => formatResponse(await request("post", "/scheduled-calls", { ...args, goal: args.message })),
   });
@@ -188,7 +188,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     parameters: z.object({
       text: z.string().min(1).describe("Short text to synthesize."),
       provider: z.enum(["kecil", "kucing", "kitten", "arabic", "kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider. Use kecil/kucing for Malay, kitten/arabic for the multilingual voices."),
-      voice: z.string().optional().describe("Optional voice id; when omitted, the message language is detected and a local voice is selected automatically."),
+      voice: z.string().optional().describe("Optional voice id; omit to use the provider default. Get suggestions from suggestVoice or listNotificationVoices."),
     }),
     execute: async (args) => {
       const response = await request("post", "/tts/generate", args);
