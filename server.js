@@ -110,46 +110,6 @@ mcp.addTool({
     },
 });
 
-mcp.addTool({
-    name: "quickCallWithEdge",
-    description: "Place an immediate one-way outbound call voiced by Edge TTS (pre-generated). Backup of quickCall that always uses Edge TTS.",
-    parameters: z.object({
-        phone: z.string().describe("Destination phone number"),
-        message: z.string().describe("What the recipient hears"),
-        voice: z.string().optional().describe("Edge voice ShortName, e.g. en-US-AriaNeural (default)"),
-        from_number: z.string().optional().describe("Caller ID / from number"),
-    }),
-    execute: async (args) => {
-        return toText(await callApi("post", "/calls/quick-call-with-edge", args));
-    },
-});
-
-mcp.addTool({
-    name: "quickCallWithPiper",
-    description: "Place an immediate one-way outbound call voiced by the lightweight Piper Indonesian TTS voice. Returns after processing starts.",
-    parameters: z.object({
-        phone: z.string().describe("Destination phone number"),
-        message: z.string().describe("What the recipient hears"),
-        voice: z.string().optional().describe("Piper voice id; defaults to id_ID-news_tts-medium"),
-        from_number: z.string().optional().describe("Caller ID / from number"),
-    }),
-    execute: async (args) => toText(await callApi("post", "/calls/quick-call-with-piper", args)),
-});
-
-mcp.addTool({
-    name: "makeInstantKokoroCall",
-    description: "Place an immediate one-way outbound call always voiced by Kokoro TTS via /v1/calls/instant-kokoro-call. Pre-generates and plays a per-recipient Kokoro clip.",
-    parameters: z.object({
-        phone: z.string().describe("Destination phone number"),
-        message: z.string().describe("Message to synthesize with Kokoro"),
-        voice: z.string().optional().describe("Kokoro voice id, e.g. af_heart. Defaults to af_heart."),
-        from_number: z.string().optional().describe("Caller ID / from number"),
-    }),
-    execute: async (args) => {
-        return toText(await callApi("post", "/calls/instant-kokoro-call", args));
-    },
-});
-
 // --- CEMAS ---
 
 mcp.addTool({
@@ -313,36 +273,6 @@ mcp.addTool({
     parameters: z.object({}),
     execute: async () => {
         const response = await apiClient.get("/auth/skill");
-        return toText(response.data);
-    },
-});
-
-// --- Voice Clones ---
-
-mcp.addTool({
-    name: "listVoiceClones",
-    description: "List all voice clones owned by the authenticated user.",
-    parameters: z.object({
-        owner_email: z.string().optional().describe("Ignored for user API keys; required only with system API key"),
-    }),
-    execute: async (args) => {
-        const response = await apiClient.get("/voice-clones", { params: args });
-        return toText(response.data);
-    },
-});
-
-mcp.addTool({
-    name: "createVoiceClone",
-    description: "Upload training audio URLs and trigger voice cloning. Returns the clone record with training_status.",
-    parameters: z.object({
-        voice_clone_training_urls: z.array(z.string()).describe("List of audio URLs used for training"),
-        transcript: z.string().optional().describe("Transcript of the training audio"),
-        metadescription: z.string().optional().describe("Human-readable description of the clone"),
-        provider: z.string().optional().describe("e.g. Qwen"),
-        owner_email: z.string().optional().describe("Ignored for user API keys; required only with system API key"),
-    }),
-    execute: async (args) => {
-        const response = await apiClient.post("/voice-clones", args);
         return toText(response.data);
     },
 });

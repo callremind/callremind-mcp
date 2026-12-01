@@ -2,7 +2,7 @@
 
 Model Context Protocol (MCP) server for **CallRemind's AI voice calling**. Let any
 AI agent (Claude, ChatGPT, Cursor, Claude Code, Codex, opencode…) place automated
-voice calls, schedule reminders, and manage your agents, leads, voice clones,
+voice calls, schedule reminders, and manage your agents, leads,
 webhooks, and CEMAS emergency notifications — in English / Bahasa Malaysia.
 
 There are **two ways** to use it:
@@ -194,34 +194,25 @@ URL:       http://<host>:8921/mcp
 
 ## Tools
 
-| Tool | Endpoint | Purpose |
-|------|----------|---------|
-| `quickCall` | `POST /v1/calls/quick-call` | One-way call, only phone + message (Kokoro) |
-| `quickCallWithEdge` | `POST /v1/calls/quick-call-with-edge` | One-way call using Edge TTS (explicit backup; Kokoro is the MCP default) |
-| `makeInstantKokoroCall` | `POST /v1/calls/instant-kokoro-call` | Immediate one-way call (Kokoro) |
-| `getCemasConfig` / `saveCemasConfig` | `/v1/cemas` | CEMAS config + voice prefs |
-| `listEdgeVoices` / `previewEdgeVoice` | `/v1/tts/edge-*` | Edge TTS voices / preview |
-| `listVoices` / `kokoroPreview` | `/v1/tts/voices`, `/v1/tts/kokoro` | All voices / Kokoro preview |
-| `previewVoiceSample` | `GET /v1/tts/preview` | Cached sample clip (Kecil, Kucing, Kokoro, Piper) |
-| `listTtsProviders` | `/v1/tts/providers` | List TTS providers (incl. Kitten and Arabic) |
-| `generateTts` | `/v1/tts/generate` | Synthesize audio (kitten/arabic/kecil/kucing/kokoro/piper/edge) |
-| `validateTextSafety` | `/v1/validate-text-safety` | Profanity check (EN/MS/中文/Tamil) |
-| `getProviderInfo` | `/v1/provider/numbers` | Your DIDs / provider |
-| `listVoiceClones` / `createVoiceClone` | `/v1/voice-clones` | Manage voice clones |
-| `listAgents` / `createAgent` / `updateAgent` | `/v1/agents` | Manage AI agents |
-| `listLeads` / `createLead` | `/v1/contacts` | Manage contacts/leads |
-| `listScheduledCalls` / `createScheduledCall` | `/v1/scheduled-calls` | Schedule calls |
-| `listCallLogs` / `getReports` | `/v1/call-logs`, `/v1/reports` | History / analytics |
-| `getProfile` / `updateProfile` | `/v1/profile` | Profile management |
-| `listWebhookConfigurations` / `upsertWebhookConfiguration` | `/v1/webhooks/...` | Webhooks |
-| `getSkillGuide` | `/v1/auth/skill` | Onboarding guide |
-| `createNewUser` / `validateNewUser` / `loginUser` / `logoutUser` / `requestOtp` / `validateOtp` | `/v1/auth/...` | Account & sign-in helpers |
+| Tool | What it does |
+|------|--------------|
+| `sendNotificationCall` | One-way reminder call: phone + message. When `voice` is omitted, the language is detected and the best local voice is chosen |
+| `scheduleNotificationCall` | Schedule the same one-way reminder for a future date/time |
+| `getNotificationCallStatus` | Check the status of a queued call |
+| `suggestVoice` | Detect the message language and return a recommended voice + provider list |
+| `listNotificationVoices` | List all voices (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak) |
+| `previewVoiceSample` | Play a short in-language sample clip for any voice |
+| `previewNotificationVoice` | Synthesize custom text with a chosen voice |
+
+There is a **single** one-way call tool: `sendNotificationCall`. "Instant call"
+and "quick call" in the portal are the same action, not two MCP tools. Voice
+cloning is not exposed through MCP.
 
 ### Notification surface (published package)
 
 The npm package and hosted endpoint expose the notification-only tools:
 `sendNotificationCall`, `scheduleNotificationCall`, `getNotificationCallStatus`,
-`listNotificationVoices`, `previewNotificationVoice`, `previewVoiceSample`.
+`listNotificationVoices`, `previewNotificationVoice`, `previewVoiceSample`, `suggestVoice`.
 
 Voices include the local TTS models: **Kecil** (`ms_yati`, `ms_michael`, `ms_nicole`,
 `ms_firdaus`), **Kucing** (`ms_elena`, `ms_omar`, ... plus `_expression` variants),
