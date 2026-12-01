@@ -1,7 +1,7 @@
 {
     "name": "callremind-mcp",
-    "version": "1.0.8",
-    "description": "CallRemind MCP server for non-interactive phone-call notifications and reminders, with English, Malay (Kecil/Kucing), Kitten and Supertonic multilingual voices.",
+    "version": "1.0.9",
+    "description": "CallRemind MCP server for non-interactive phone-call notifications and reminders, with Malay (Kecil/Kucing), Kitten multilingual and Tiny Voca Arabic voices.",
     "main": "index.js",
     "scripts": {
         "test": "node test-api.js",
