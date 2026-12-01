@@ -194,7 +194,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     annotations: READ_ONLY,
     parameters: z.object({
       voice: z.string().optional().describe("Voice ID from listNotificationVoices, e.g. ms_yati or ms_elena. Omit to list sample URLs."),
-      provider: z.enum(["kecil", "kucing", "kokoro", "piper"]).optional().describe("Voice provider; inferred from the voice when omitted."),
+      provider: z.enum(["kecil", "kucing", "kitten", "arabic", "kokoro", "piper"]).optional().describe("Voice provider; inferred from the voice when omitted."),
       refresh: z.boolean().optional().describe("Regenerate the cached sample before returning it."),
     }),
     execute: async ({ voice, provider, refresh }) => {
