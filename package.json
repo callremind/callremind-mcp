@@ -1,7 +1,7 @@
 {
     "name": "callremind-mcp",
-    "version": "1.0.6",
-    "description": "CallRemind MCP server for non-interactive phone-call notifications and reminders.",
+    "version": "1.0.7",
+    "description": "CallRemind MCP server for non-interactive phone-call notifications and reminders, with English, Malay (Kecil/Kucing) and Indonesian voices.",
     "main": "index.js",
     "scripts": {
         "test": "node test-api.js",
@@ -39,7 +39,7 @@
     ],
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/callremind/cemas-mcp.git"
+        "url": "git+https://github.com/callremind/callremind-mcp.git"
     },
     "engines": {
         "node": ">=18"

@@ -13,6 +13,24 @@ if (!API_KEY) originalError("CRITICAL: CALLREMIND_API_KEY environment variable i
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const EXTERNAL_ACTION = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
+
+// Local Malay TTS voices (Kecil + Kucing). Used to infer the provider for
+// previewVoiceSample when the caller only passes a voice id.
+const KECIL_VOICE_IDS = new Set(["ms_yati", "ms_michael", "ms_nicole", "ms_firdaus"]);
+const KUCING_VOICE_IDS = new Set([
+  "ms_elena", "ms_omar", "ms_gary", "ms_eda", "ms_gita", "ms_danial", "ms_arif", "ms_seri",
+  "ms_elena_expression", "ms_omar_expression", "ms_gary_expression", "ms_eda_expression",
+  "ms_gita_expression", "ms_danial_expression", "ms_arif_expression", "ms_seri_expression",
+]);
+
+function inferVoiceProvider(voice) {
+  const id = String(voice || "").trim();
+  if (KECIL_VOICE_IDS.has(id)) return "kecil";
+  if (KUCING_VOICE_IDS.has(id)) return "kucing";
+  if (id === "id_ID-news_tts-medium") return "piper";
+  return "kokoro";
+}
+
 const apiClient = axios.create({
   baseURL: BASE_URL,
   timeout: 85_000,
@@ -104,7 +122,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     parameters: z.object({
       phone: z.string().describe("Destination phone number in E.164 format, for example +60123456789. This is required to place the call."),
       message: z.string().min(1).describe("Exact message the recipient will hear."),
-      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices."),
+      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices, e.g. ms_yati (Kecil Malay) or ms_elena (Kucing Malay)."),
       from_number: z.string().optional().describe("Optional caller ID in E.164 format."),
     }),
     execute: async (args) => formatResponse(await request("post", "/calls/quick-call", args)),
@@ -118,7 +136,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
       phone: z.string().describe("Destination phone number in E.164 format."),
       message: z.string().min(1).describe("Exact message the recipient will hear."),
       datetime: z.string().describe("Scheduled time as an ISO 8601 datetime."),
-      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices."),
+      voice: z.string().optional().describe("Voice ID returned by listNotificationVoices, e.g. ms_yati (Kecil Malay) or ms_elena (Kucing Malay)."),
     }),
     execute: async (args) => formatResponse(await request("post", "/scheduled-calls", { ...args, goal: args.message })),
   });
@@ -133,7 +151,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
 
   mcp.addTool({
     name: "listNotificationVoices",
-    description: "List the fixed voices available for one-way notification calls, including language, voice ID, and gender when provided.",
+    description: "List the fixed voices available for one-way notification calls, including language, voice ID, and gender when provided. Includes the local Malay voices: Kecil (ms_yati, ms_michael, ms_nicole, ms_firdaus) and Kucing (ms_elena, ms_omar, ... plus _expression variants).",
     annotations: READ_ONLY,
     parameters: z.object({}),
     execute: async () => {
@@ -149,7 +167,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     annotations: READ_ONLY,
     parameters: z.object({
       text: z.string().min(1).describe("Short text to synthesize."),
-      provider: z.enum(["kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider."),
+      provider: z.enum(["kecil", "kucing", "kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider. Use kecil or kucing for the Malay voices."),
       voice: z.string().optional().describe("Voice ID returned by listNotificationVoices."),
     }),
     execute: async (args) => {
@@ -165,6 +183,46 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
           format: data.format,
         },
       });
+    },
+  });
+
+  mcp.addTool({
+    name: "previewVoiceSample",
+    description: "Return a short pregenerated sample clip (audio URL) for a notification voice, so it can be heard before placing a call. Samples are cached; the first request for a voice generates it. Omit voice to list the stored samples for a provider.",
+    annotations: READ_ONLY,
+    parameters: z.object({
+      voice: z.string().optional().describe("Voice ID from listNotificationVoices, e.g. ms_yati or ms_elena. Omit to list sample URLs."),
+      provider: z.enum(["kecil", "kucing", "kokoro", "piper"]).optional().describe("Voice provider; inferred from the voice when omitted."),
+      refresh: z.boolean().optional().describe("Regenerate the cached sample before returning it."),
+    }),
+    execute: async ({ voice, provider, refresh }) => {
+      const selectedProvider = provider || (voice ? inferVoiceProvider(voice) : undefined);
+      if (!voice) {
+        const response = await request("get", "/tts/preview", selectedProvider ? { provider: selectedProvider } : {});
+        if (response?.__error) return errorText(response.__error, response.__method, response.__path);
+        const data = response?.data ?? response;
+        return toText({
+          ok: true,
+          samples: (data?.samples || []).map((s) => ({
+            provider: s.provider, voice: s.voice, label: s.label, lang: s.lang, url: s.file_url,
+          })),
+        });
+      }
+      if (refresh) {
+        const response = await request("post", "/tts/preview", {
+          providers: selectedProvider ? [selectedProvider] : undefined,
+          voice,
+          force: true,
+        });
+        if (response?.__error) return errorText(response.__error, response.__method, response.__path);
+        const data = response?.data ?? response;
+        const row = (data?.samples || []).find((s) => s.voice === voice);
+        return toText({ ok: true, url: row?.file_url ?? null, voice, provider: row?.provider ?? selectedProvider ?? null, cached: false });
+      }
+      const response = await request("get", "/tts/preview", { provider: selectedProvider, voice });
+      if (response?.__error) return errorText(response.__error, response.__method, response.__path);
+      const row = response?.data ?? response;
+      return toText({ ok: true, url: row?.file_url ?? null, voice, provider: row?.provider ?? selectedProvider, cached: !!row?.cached });
     },
   });
 

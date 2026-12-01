@@ -202,8 +202,9 @@ URL:       http://<host>:8921/mcp
 | `getCemasConfig` / `saveCemasConfig` | `/v1/cemas` | CEMAS config + voice prefs |
 | `listEdgeVoices` / `previewEdgeVoice` | `/v1/tts/edge-*` | Edge TTS voices / preview |
 | `listVoices` / `kokoroPreview` | `/v1/tts/voices`, `/v1/tts/kokoro` | All voices / Kokoro preview |
+| `previewVoiceSample` | `GET /v1/tts/preview` | Cached sample clip for a voice (Kecil, Kucing, Kokoro, Piper) |
 | `listTtsProviders` | `/v1/tts/providers` | List TTS providers |
-| `generateTts` | `/v1/tts/generate` | Synthesize audio (openai/elevenlabs/minimax/qwen/kokoro/edge) |
+| `generateTts` | `/v1/tts/generate` | Synthesize audio (openai/elevenlabs/minimax/qwen/kokoro/kucing/kecil/edge) |
 | `validateTextSafety` | `/v1/validate-text-safety` | Profanity check (EN/MS/中文/Tamil) |
 | `getProviderInfo` | `/v1/provider/numbers` | Your DIDs / provider |
 | `listVoiceClones` / `createVoiceClone` | `/v1/voice-clones` | Manage voice clones |
@@ -215,6 +216,17 @@ URL:       http://<host>:8921/mcp
 | `listWebhookConfigurations` / `upsertWebhookConfiguration` | `/v1/webhooks/...` | Webhooks |
 | `getSkillGuide` | `/v1/auth/skill` | Onboarding guide |
 | `createNewUser` / `validateNewUser` / `loginUser` / `logoutUser` / `requestOtp` / `validateOtp` | `/v1/auth/...` | Account & sign-in helpers |
+
+### Notification surface (published package)
+
+The npm package and hosted endpoint expose the notification-only tools:
+`sendNotificationCall`, `scheduleNotificationCall`, `getNotificationCallStatus`,
+`listNotificationVoices`, `previewNotificationVoice`, `previewVoiceSample`.
+
+Voices include the local Malay TTS models: **Kecil** (`ms_yati`, `ms_michael`,
+`ms_nicole`, `ms_firdaus`) and **Kucing** (`ms_elena`, `ms_omar`, ... plus
+`_expression` variants). Call `previewVoiceSample` with a voice id to get a
+cached audio clip before placing a call.
 
 ---
 
