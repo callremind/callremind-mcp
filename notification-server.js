@@ -27,6 +27,8 @@ function inferVoiceProvider(voice) {
   const id = String(voice || "").trim();
   if (KECIL_VOICE_IDS.has(id)) return "kecil";
   if (KUCING_VOICE_IDS.has(id)) return "kucing";
+  if (/^kt_/.test(id)) return "kitten";
+  if (/^st_/.test(id)) return "supertonic";
   if (id === "id_ID-news_tts-medium") return "piper";
   return "kokoro";
 }
@@ -167,7 +169,7 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
     annotations: READ_ONLY,
     parameters: z.object({
       text: z.string().min(1).describe("Short text to synthesize."),
-      provider: z.enum(["kecil", "kucing", "kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider. Use kecil or kucing for the Malay voices."),
+      provider: z.enum(["kecil", "kucing", "kitten", "supertonic", "kokoro", "piper", "edge"]).default("kokoro").describe("Voice provider. Use kecil/kucing for Malay, kitten/supertonic for the multilingual voices."),
       voice: z.string().optional().describe("Voice ID returned by listNotificationVoices."),
     }),
     execute: async (args) => {
