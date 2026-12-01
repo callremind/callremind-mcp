@@ -200,6 +200,7 @@ URL:       http://<host>:8921/mcp
 | `scheduleNotificationCall` | Schedule the same one-way reminder for a future date/time |
 | `deleteScheduledCall` | Cancel/delete a scheduled reminder by its `token_id` |
 | `getNotificationCallStatus` | Check the status of a queued call |
+| `detectLanguage` | Detect which language a text is written in (ISO code, name, confidence) |
 | `suggestVoice` | Detect the message language and return a recommended voice + provider list |
 | `listNotificationVoices` | List all voice options with code, language, description and `sample_url` — use when the user asks "what voices can I use?" |
 | `previewVoiceSample` | Play a short in-language sample clip for any voice |

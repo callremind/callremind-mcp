@@ -185,6 +185,24 @@ export function createServer(name = "CallRemind Notification MCP", opts = {}) {
   });
 
   mcp.addTool({
+    name: "detectLanguage",
+    description: "Detect which language a text is written in. Returns ISO 639-1 code, language name and confidence. Use before suggestVoice to choose a voice.",
+    annotations: READ_ONLY,
+    parameters: z.object({
+      text: z.string().min(1).describe("Text to identify, in any language."),
+      phone: z.string().optional().describe("Optional recipient phone for a country hint."),
+    }),
+    execute: async ({ text, phone }) => {
+      try {
+        const params = { text };
+        if (phone) params.phone = phone;
+        const r = await apiClient.get("/tts/detect-language", { params });
+        return toText({ ok: true, ...(r.data?.data ?? r.data) });
+      } catch (error) { return errorText(error, "get", "/tts/detect-language"); }
+    },
+  });
+
+  mcp.addTool({
     name: "suggestVoice",
     description: "Detect the language of a reminder message and recommend a local voice provider (Kecil, Kucing, Kitten, Arabic, Kokoro, Piper, eSpeak). Returns the detected language, best voice with code, description and sample_url, alternatives, and warnings.",
     annotations: READ_ONLY,
